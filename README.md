@@ -56,7 +56,7 @@ works without one and a key raises its quota.
 
 | Path | Upstream | Key | Tools | Skills |
 |---|---|---|---|---|
-| `/ecfr/mcp` | ecfr.gov | none | `ecfr_guide`, `ecfr_regulatory_index`, `ecfr_search`, `ecfr_list_titles`, `ecfr_list_agencies`, `ecfr_get_title_versions`, `ecfr_get_regulation`, `ecfr_get_title_structure`, `ecfr_compare_regulations` | `cfr-check` |
+| `/ecfr/mcp` | ecfr.gov | none | `ecfr_guide`, `ecfr_regulatory_index`, `ecfr_search`, `ecfr_list_titles`, `ecfr_list_agencies`, `ecfr_get_title_versions`, `ecfr_get_regulation`, `ecfr_get_title_structure`, `ecfr_compare_regulations` | `cfr-check`, `budget-cfr-check` |
 | `/fedreg/mcp` | Federal Register | none | `federal_register_index`, `federal_register_search`, `federal_register_document`, `federal_register_executive_order`, `federal_register_agencies` | none |
 | `/regulations/mcp` | Regulations.gov | **required** (api.data.gov) | `regulations_gov_index`, `regulations_gov_documents_search`, `regulations_gov_document`, `regulations_gov_docket`, `regulations_gov_comments_search` | none |
 | `/idstat/mcp` | the Idaho Statutes at legislature.idaho.gov and the Legislature's search of them | none | `idstat_index`, `idstat_titles`, `idstat_chapters`, `idstat_sections`, `idstat_section`, `idstat_search` | none |
@@ -146,7 +146,7 @@ over ClickUp's REST API.
 
 | Path | Upstream | Key | Tools | Skills |
 |---|---|---|---|---|
-| `/uidaho/mcp` | uidaho.edu policy pages and rate documents | none | `uidaho_guide`, `uidaho_guidance_index`, `uidaho_guidance_search`, `uidaho_guidance_get`, `uidaho_rates`, `uidaho_salaries` | `uidaho-lookup`, `uidaho-rates`, `policy-check`, `feature-prd-interview` (with the `openera-feature-guide` guide; its writes go through the `clickup` server) |
+| `/uidaho/mcp` | uidaho.edu policy pages and rate documents | none | `uidaho_guide`, `uidaho_guidance_index`, `uidaho_guidance_search`, `uidaho_guidance_get`, `uidaho_rates`, `uidaho_salaries` | `uidaho-lookup`, `uidaho-rates`, `policy-check`, `budget-policy-check`, `feature-prd-interview` (with the `openera-feature-guide` guide; its writes go through the `clickup` server) |
 | `/classes/mcp` | the registrar's public class schedule and course catalog (Browse Classes and Browse Course Catalog in Banner) | none | `classes_index`, `classes_terms`, `classes_search`, `classes_section`, `classes_catalog`, `classes_course` | none yet |
 | `/directory/mcp` | the campus directory at directory.uidaho.edu, the employees the university publishes | none | `directory_index`, `directory_search`, `directory_person`, `directory_departments` | none yet |
 | `/events/mcp` | the campus calendar at uidaho.edu/events, through its public Trumba feed | none | `events_index`, `events_search`, `events_closures`, `events_event`, `events_calendars` | none yet |
@@ -720,6 +720,23 @@ sections fetched and each sentence not checked. Nothing comes from memory.
 It names no client, so it runs the same in Claude Desktop, Claude Code or
 the pane; putting each finding on the document (a comment on its sentence)
 is a client's placement skill, as with the rates. `ecfr_guide` serves it.
+
+A second, `budget-cfr-check` (#65), checks a budget spreadsheet's formulas
+against 2 CFR 200 in the same findings form, since a budget is not a run of
+sentences: what its F&A line does depends on the cells its formula takes.
+The budget comes as lines, one for each cell that holds something, each
+opening with its address, then its labels (the nearest text to its left and
+above it), its value and its formula with each reference labelled
+(`B25 · I. INDIRECT COSTS (F&A) · Year 1 (FY27): $313,769 = B24 (H. TOTAL
+DIRECT COSTS)*0.56`). It follows the F&A formula's references to the lines
+with no formula and holds the base to the definition of modified total
+direct costs in 200.1 (equipment, participant support and the like left out,
+each subaward counted to the cap over the whole award), and equipment and
+supplies lines and a stated threshold to the definition of equipment, read
+by the offsets of 200.1's outline. A finding's `Statement:` is the opening
+of the line that would change, from its address through its value, so a
+client can place it on that cell. It checks no rate: that is the
+institution's rate agreement, `budget-policy-check` on `uidaho`.
 `ecfr-research-admin`, the prompt that came with mcp-ecfr, was removed on
 2026-10-01: it restated what the tool descriptions, the server's
 instructions and the index already say.
@@ -1998,6 +2015,14 @@ agreement or the fringe-rate page by `uidaho_rates` inside the same check
 (0.2.0), so a client runs no rates skill first. It is
 the university's sibling of `cfr-check` on `ecfr`; a client that runs both
 on one passage can put the two findings for a sentence in one place.
+`budget-policy-check` (#66) does the same for a budget spreadsheet, given as
+lines, one for each cell, in the form `budget-cfr-check` takes: the F&A
+multiplier and base against the rate agreement for the column's fiscal year,
+each fringe multiplier against the consolidated fringe rate for its class and
+fiscal year (a class judged only where the rows' labels name one, a student
+or not, since the page assigns classes by employee class codes a budget does
+not show), and a cost-share line against APM 45.08. It is
+`budget-cfr-check`'s sibling as `policy-check` is `cfr-check`'s.
 Writing the rates onto a sheet, and the eight-step proposal workbook that
 ran skills from the general, ai4ra and uidaho servers in order, are Idaho's
 mindrouter-365-aware server's (cell 2 of the grid; mindrouter-365 #39) and
@@ -2479,8 +2504,9 @@ Only the prompt route takes them. `<server>_guide` and the static file serve
 the skill's text as it is, for a client that supplies the input in its own
 message; a prompt fetched with no arguments is the same text (#28).
 
-Twelve skills declare arguments (#29): the two checks (`passage`, and
-`date` on `cfr-check`), `funding-history` (`person`, `institution`, `years`,
+Fourteen skills declare arguments (#29): the two passage checks (`passage`, and
+`date` on `cfr-check`), the two budget checks (`budget`, and `date` on
+`budget-cfr-check`), `funding-history` (`person`, `institution`, `years`,
 `sponsor`), `subrecipient-check` (`entity`, `award`),
 `funding-opportunity-finder` (`topic`, `constraints`), `lakehouse-answer`
 (`question`), `uidaho-lookup` (`question`, `location`), `uidaho-rates`
@@ -2524,7 +2550,8 @@ mindrouter-365-aware server may carry them, and this one never does, which
 `tests/test_guides.py` checks for every guide (ai4ra-mcp #10).
 
 **The findings contract.** A check of a document against a source (`cfr-check`
-on `ecfr`, `policy-check` on `uidaho`) replies with findings in one fixed
+and `budget-cfr-check` on `ecfr`, `policy-check` and `budget-policy-check` on
+`uidaho`) replies with findings in one fixed
 form, so a client can put each on its sentence and join the findings of two
 checks without a model. Its catalog entry says `contracts.output.format:
 "findings"`. One finding per sentence, a blank line between findings, each
@@ -2578,6 +2605,10 @@ what governs a sentence that was not fetched either (#20). The pinpoint is
 not left to be worked out where the server knows it: a part read by its
 offset returns `pinpoint` (`2 CFR 200.430(i)(5)`, `APM 45.06 E-1`), which
 the check copies and a client can hold the first line to.
+A budget check holds lines, one for each cell, in place of sentences: its
+`Statement:` is the opening of the line that would change, from the cell's
+address through its value, its not-checked line quotes that opening, and its
+Add ends "or Remove the line".
 `tests/test_findings.py` holds each such skill's prompt to the form, and a
 change to it is a MAJOR version of the skill.
 

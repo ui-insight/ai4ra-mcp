@@ -61,6 +61,65 @@
         "ecfr_search",
         "ecfr_get_regulation"
       ]
+    },
+    {
+      "slug": "budget-cfr-check",
+      "name": "budget-cfr-check",
+      "summary": "Check a budget spreadsheet's formulas against 2 CFR 200 (the Uniform Guidance) as fetched from the eCFR: the base the F&A line takes against the definition of modified total direct costs (equipment, participant support, a subaward past the cap), equipment and supplies lines and a stated threshold against the definition of equipment. A finding for each line that disagrees, in cfr-check's findings form, placed by the line's address and value. No rate is checked, and nothing is said from memory. Report-only: placing a finding on the budget is a client's job.",
+      "triggers": [
+        "budget against 2 CFR 200",
+        "check the budget formulas",
+        "MTDC base"
+      ],
+      "version": "0.1.0",
+      "category": "review",
+      "domain": "research-administration",
+      "status": "experimental",
+      "paths": {
+        "component_dir": "components/budget-cfr-check",
+        "readme": "components/budget-cfr-check/README.md",
+        "prompt": "components/budget-cfr-check/prompt.md",
+        "evals_dir": "components/budget-cfr-check/evals"
+      },
+      "manifestations": [
+        {
+          "type": "prompt",
+          "path": "components/budget-cfr-check/prompt.md",
+          "version": "0.1.0",
+          "role": "canonical_prompt"
+        }
+      ],
+      "contracts": {
+        "input": {
+          "arguments": [
+            {
+              "name": "budget",
+              "description": "The budget as lines, one for each cell that holds something, each opening with its address, then its labels, value and labelled formula. Leave empty if it is supplied beside the prompt.",
+              "required": false
+            },
+            {
+              "name": "date",
+              "description": "The day whose rules are wanted (YYYY-MM-DD). Leave empty for the current rules.",
+              "required": false
+            }
+          ]
+        },
+        "output": {
+          "format": "findings",
+          "scope": "repo_local",
+          "schema_path": null
+        }
+      },
+      "evaluation": {
+        "case_count": 0,
+        "report_count": 0,
+        "last_fully_evaluated_version": null,
+        "current_version_is_fully_evaluated": false
+      },
+      "requires": [
+        "ecfr_search",
+        "ecfr_get_regulation"
+      ]
     }
   ]
 }

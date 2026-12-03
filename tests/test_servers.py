@@ -143,6 +143,7 @@ async def test_the_skills_with_a_short_input_declare_it():
                 took[f"{name}/{p.name}"] = [a.name for a in p.arguments]
     assert took == {
         "ecfr/cfr-check": ["passage", "date"], "uidaho/policy-check": ["passage"],
+        "ecfr/budget-cfr-check": ["budget", "date"], "uidaho/budget-policy-check": ["budget"],
         "nih/funding-history": ["person", "institution", "years", "sponsor"], "sam/subrecipient-check": ["entity", "award"],
         "grants/funding-opportunity-finder": ["topic", "constraints"], "lakehouse/lakehouse-answer": ["question"],
         "uidaho/uidaho-lookup": ["question", "location"], "uidaho/uidaho-rates": ["location", "type"], "uidaho/feature-prd-interview": ["feature"],
